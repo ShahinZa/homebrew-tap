@@ -1,17 +1,22 @@
 class AirplayDoctor < Formula
   desc "Find out why HomePods and other AirPlay devices can't be reached"
   homepage "https://github.com/ShahinZa/airplay-doctor"
-  url "https://github.com/ShahinZa/airplay-doctor/releases/download/v1.0.1/airplay-doctor-macos.tar.gz"
-  version "1.0.1"
-  sha256 "0cbaf8f43544bc0adcf4821df5b1e031d40186a0a53590e413e941719c090ee1"
+  url "https://github.com/ShahinZa/airplay-doctor/archive/refs/tags/v1.0.2.tar.gz"
+  sha256 "c67908704c806beee06da5588efdba1eca972ab718cc3bd5251eb574adfcdcc1"
+  license "MIT"
+  head "https://github.com/ShahinZa/airplay-doctor.git", branch: "main"
 
-  depends_on macos: :ventura
+  depends_on "go" => :build
 
   def install
-    bin.install "airplay-doctor"
+    system "go", "build", *std_go_args(ldflags: "-s -w")
   end
 
   test do
+    ENV["AIRPLAY_DOCTOR_HOME"] = testpath
     assert_match version.to_s, shell_output("#{bin}/airplay-doctor version")
+    system bin/"airplay-doctor", "add", "Kitchen", "192.168.1.20"
+    assert_match "Kitchen", shell_output("#{bin}/airplay-doctor list")
+    assert_path_exists testpath/"devices.json"
   end
 end
